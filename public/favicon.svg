@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#0F5C4D"/>
+  <!-- Symmetrical twin-petal lotus emblem representing Sajha Salon -->
+  <path d="M32 14C23.5 22.5 23.5 36.5 32 45C40.5 36.5 40.5 22.5 32 14Z" fill="#FFFFFF"/>
+  <path d="M31.2 45.2C20.5 45.2 13 38.5 11.5 29C20.5 29.8 27.8 34.5 31.2 45.2Z" fill="#A7F3D0"/>
+  <path d="M32.8 45.2C43.5 45.2 51 38.5 52.5 29C43.5 29.8 36.2 34.5 32.8 45.2Z" fill="#A7F3D0"/>
+  <path d="M22 50H42" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

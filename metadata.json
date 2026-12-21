@@ -1,0 +1,6 @@
+{
+  "name": "Sajha Salon",
+  "description": "Multi-tenant Salon & Spa Management SaaS platform built for Nepal with isolated workspaces, onboarding, branch and service setup, role-based access control, and platform administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

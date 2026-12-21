@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <rect width="1200" height="630" fill="#F8F9FA"/>
+  <rect x="0" y="0" width="1200" height="10" fill="#0F5C4D"/>
+  <rect x="820" y="110" width="320" height="410" rx="32" fill="#EBF3F1"/>
+  <rect x="860" y="150" width="240" height="330" rx="24" fill="#0F5C4D"/>
+  <path d="M980 232C944 268 944 328 980 364C1016 328 1016 268 980 232Z" fill="#FFFFFF"/>
+  <path d="M976.5 365C932 365 900 336 894 297C932 300 962 320 976.5 365Z" fill="#A7F3D0"/>
+  <path d="M983.5 365C1028 365 1060 336 1066 297C1028 300 998 320 983.5 365Z" fill="#A7F3D0"/>
+  <path d="M936 386H1024" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="10" stroke-linecap="round"/>
+  <rect x="84" y="148" width="64" height="64" rx="16" fill="#0F5C4D"/>
+  <path d="M116 162C107.5 170.5 107.5 184.5 116 193C124.5 184.5 124.5 170.5 116 162Z" fill="#FFFFFF"/>
+  <path d="M115.2 193.2C104.5 193.2 97 186.5 95.5 177C104.5 177.8 111.8 182.5 115.2 193.2Z" fill="#A7F3D0"/>
+  <path d="M116.8 193.2C127.5 193.2 135 186.5 136.5 177C127.5 177.8 120.2 182.5 116.8 193.2Z" fill="#A7F3D0"/>
+  <path d="M106 198H126" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="166" y="190" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F172A">Sajha Salon</text>
+  <text x="84" y="294" font-family="DejaVu Sans, Arial, sans-serif" font-size="50" font-weight="700" fill="#0F172A">Salon &amp; Spa</text>
+  <text x="84" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="50" font-weight="700" fill="#0F5C4D">Management for Nepal</text>
+  <text x="84" y="422" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="#475569">Branches, services, staff, appointments, NPR billing,</text>
+  <text x="84" y="456" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="#475569">analytics, and WhatsApp communication in one platform.</text>
+  <text x="84" y="530" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="600" fill="#64748B">NPR  ·  Asia/Kathmandu  ·  Multi-Tenant SaaS</text>
+</svg>
