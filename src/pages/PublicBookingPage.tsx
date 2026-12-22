@@ -1,15 +1,21 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CheckCircle2, Clock, MapPin, Phone } from "lucide-react";
+import { CheckCircle2, Clock, MapPin, Phone, Star } from "lucide-react";
 import { BrandMark } from "../components/ui/BrandMark.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { InputField, TextareaField } from "../components/ui/Field.tsx";
 import {
   fetchPublicSalonCatalog,
+  fetchPublicShowcase,
   getTodayIsoKathmandu,
+  initiateBookingDepositCheckout,
   minutesToTime,
   submitOnlineBookingRequest,
+  submitPublicReview,
   timeToMinutes,
+  verifyBookingDepositPayment,
+  type PublicPortfolioItem,
+  type PublicReview,
 } from "../lib/publicApi.ts";
 import type { PublicSalonCatalog } from "../lib/types.ts";
 import {
@@ -48,6 +54,65 @@ export function PublicBookingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [referenceId, setReferenceId] = useState<string | null>(null);
+  const [depositPaidNpr, setDepositPaidNpr] = useState<number | null>(null);
+  const [depositBusy, setDepositBusy] = useState(false);
+
+  const [portfolio, setPortfolio] = useState<PublicPortfolioItem[]>([]);
+  const [reviews, setReviews] = useState<PublicReview[]>([]);
+  const [averageRating, setAverageRating] = useState(0);
+  const [revName, setRevName] = useState("");
+  const [revRating, setRevRating] = useState(5);
+  const [revComment, setRevComment] = useState("");
+  const [revSaving, setRevSaving] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return;
+    void fetchPublicShowcase(slug)
+      .then((res) => {
+        setPortfolio(res.portfolio);
+        setReviews(res.reviews);
+        setAverageRating(res.averageRating);
+      })
+      .catch(() => {});
+  }, [slug]);
+
+  // Verify eSewa/Khalti booking deposit on return
+  useEffect(() => {
+    if (!slug || !catalog) return;
+    const params = new URLSearchParams(window.location.search);
+    const esewaData = params.get("data");
+    const khaltiPidx = params.get("pidx");
+    if (!esewaData && !khaltiPidx) return;
+
+    const pendingRaw = window.sessionStorage.getItem("sajha_pending_booking_deposit");
+    const pending = pendingRaw
+      ? (JSON.parse(pendingRaw) as {
+          bookingId?: string;
+          salonId?: string;
+          depositAmountNpr?: number;
+        })
+      : {};
+    if (!pending.bookingId) return;
+
+    const gateway: "esewa" | "khalti" = esewaData ? "esewa" : "khalti";
+    void verifyBookingDepositPayment(slug, pending.bookingId, {
+      salonId: pending.salonId || catalog.salonId,
+      gateway,
+      depositAmountNpr: pending.depositAmountNpr || 100,
+      data: esewaData || undefined,
+      pidx: khaltiPidx || undefined,
+    })
+      .then((res) => {
+        window.sessionStorage.removeItem("sajha_pending_booking_deposit");
+        window.history.replaceState({}, "", window.location.pathname);
+        setReferenceId(pending.bookingId || null);
+        setDepositPaidNpr(res.depositAmountNpr);
+      })
+      .catch((err) => {
+        window.history.replaceState({}, "", window.location.pathname);
+        setError(err instanceof Error ? err.message : "Could not verify deposit payment.");
+      });
+  }, [slug, catalog]);
 
   useEffect(() => {
     if (!slug) {
@@ -324,11 +389,83 @@ export function PublicBookingPage() {
               </div>
             </dl>
 
+            {depositPaidNpr ? (
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
+                Advance deposit of <strong>{formatNpr(depositPaidNpr)}</strong> verified and recorded!
+              </div>
+            ) : totals.priceNpr > 0 ? (
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2.5 text-left">
+                <p className="text-xs font-semibold text-slate-800">
+                  Optional: Lock your slot with a 20% advance deposit ({formatNpr(Math.max(100, Math.round(totals.priceNpr * 0.2)))})
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  {(["esewa", "khalti"] as const).map((gw) => (
+                    <button
+                      key={gw}
+                      type="button"
+                      disabled={depositBusy}
+                      onClick={async () => {
+                        if (!catalog || !referenceId) return;
+                        setDepositBusy(true);
+                        setError(null);
+                        try {
+                          const depAmt = Math.max(100, Math.round(totals.priceNpr * 0.2));
+                          const returnUrl = `${window.location.origin}${window.location.pathname}`;
+                          window.sessionStorage.setItem(
+                            "sajha_pending_booking_deposit",
+                            JSON.stringify({
+                              bookingId: referenceId,
+                              salonId: catalog.salonId,
+                              depositAmountNpr: depAmt,
+                            }),
+                          );
+                          const res = await initiateBookingDepositCheckout(slug, referenceId, {
+                            salonId: catalog.salonId,
+                            gateway: gw,
+                            depositAmountNpr: depAmt,
+                            returnUrl,
+                            cancelUrl: returnUrl,
+                          });
+                          if (res.gateway === "khalti" && res.paymentUrl) {
+                            window.location.assign(res.paymentUrl);
+                            return;
+                          }
+                          if (res.gateway === "esewa" && res.formUrl && res.formFields) {
+                            const form = document.createElement("form");
+                            form.method = "POST";
+                            form.action = res.formUrl;
+                            for (const [k, v] of Object.entries(res.formFields)) {
+                              const input = document.createElement("input");
+                              input.type = "hidden";
+                              input.name = k;
+                              input.value = v;
+                              form.appendChild(input);
+                            }
+                            document.body.appendChild(form);
+                            form.submit();
+                          }
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : "Could not start deposit checkout.");
+                          setDepositBusy(false);
+                        }
+                      }}
+                      className={`flex-1 rounded-md px-3 py-2 text-xs font-semibold text-white cursor-pointer disabled:opacity-50 ${
+                        gw === "esewa" ? "bg-[#60BB46]" : "bg-[#5C2D91]"
+                      }`}
+                    >
+                      {gw === "esewa" ? "Pay deposit via eSewa" : "Pay deposit via Khalti"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
             <Button
               variant="secondary"
               size="sm"
               onClick={() => {
                 setReferenceId(null);
+                setDepositPaidNpr(null);
                 setStep(0);
                 setServiceIds([]);
                 setPreferredTime("");
@@ -779,6 +916,139 @@ export function PublicBookingPage() {
             </div>
           </div>
         )}
+
+        {/* Portfolio Gallery & Client Reviews */}
+        <section className="mt-12 pt-8 border-t border-slate-200 space-y-8">
+          {portfolio.length > 0 ? (
+            <div className="space-y-4">
+              <h2 className="font-display text-lg font-semibold text-slate-900">
+                Our work & portfolio
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {portfolio.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-lg border border-slate-200 bg-white overflow-hidden"
+                  >
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="w-full h-40 object-cover"
+                    />
+                    <div className="p-3">
+                      <p className="text-xs font-semibold text-slate-900">{item.title}</p>
+                      {item.category ? (
+                        <p className="text-[11px] text-slate-500">{item.category}</p>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-lg font-semibold text-slate-900">
+                  Client reviews ({reviews.length})
+                </h2>
+                {reviews.length > 0 ? (
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600">
+                    <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                    {averageRating.toFixed(1)} / 5
+                  </span>
+                ) : null}
+              </div>
+              {reviews.length === 0 ? (
+                <p className="text-xs text-slate-500">
+                  No reviews yet. Be the first to share your experience!
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {reviews.slice(0, 6).map((rev) => (
+                    <div
+                      key={rev.id}
+                      className="rounded-lg border border-slate-200 bg-white p-4 space-y-1"
+                    >
+                      <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold text-slate-900">
+                          {rev.customerName}
+                        </p>
+                        <span className="text-xs text-amber-600 font-medium">
+                          {"★".repeat(rev.rating)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600">{rev.comment}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!slug || !revName.trim() || !revComment.trim()) return;
+                setRevSaving(true);
+                try {
+                  const created = await submitPublicReview(slug, {
+                    customerName: revName.trim(),
+                    rating: revRating,
+                    comment: revComment.trim(),
+                  });
+                  setReviews((prev) => [created, ...prev]);
+                  setRevName("");
+                  setRevComment("");
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Could not submit review.");
+                } finally {
+                  setRevSaving(false);
+                }
+              }}
+              className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 self-start"
+            >
+              <h3 className="font-display text-sm font-semibold text-slate-900">
+                Leave a review
+              </h3>
+              <InputField
+                id="rev-name"
+                label="Your name"
+                required
+                value={revName}
+                onChange={(e) => setRevName(e.target.value)}
+                placeholder="Sita Sharma"
+              />
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Rating
+                </label>
+                <select
+                  value={revRating}
+                  onChange={(e) => setRevRating(Number(e.target.value))}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
+                >
+                  {[5, 4, 3, 2, 1].map((n) => (
+                    <option key={n} value={n}>
+                      {n} Star{n === 1 ? "" : "s"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <TextareaField
+                id="rev-comment"
+                label="Your review"
+                required
+                value={revComment}
+                onChange={(e) => setRevComment(e.target.value)}
+                placeholder="Share your experience..."
+              />
+              <Button type="submit" size="sm" disabled={revSaving}>
+                {revSaving ? "Submitting..." : "Submit review"}
+              </Button>
+            </form>
+          </div>
+        </section>
       </main>
     </div>
   );

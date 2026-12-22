@@ -142,12 +142,100 @@ export async function createPublicOnlineBooking(input: {
   estimatedDurationMinutes: number;
   estimatedPriceNpr: number;
 }): Promise<string> {
-  const res = await publicFetch<{ id: string }>(
+  const res = await publicFetch<{ id?: string; bookingId?: string }>(
     `/api/public/salons/${encodeURIComponent(input.slug)}/bookings`,
     {
       method: "POST",
       body: JSON.stringify(input),
     },
   );
-  return res.id;
+  return res.bookingId || res.id || "";
+}
+
+export interface PublicReview {
+  id: string;
+  customerName: string;
+  rating: number;
+  comment: string;
+  serviceName: string;
+  createdAt?: string;
+}
+
+export interface PublicPortfolioItem {
+  id: string;
+  title: string;
+  category: string;
+  imageUrl: string;
+  caption: string;
+}
+
+export async function fetchPublicShowcase(slug: string): Promise<{
+  reviews: PublicReview[];
+  portfolio: PublicPortfolioItem[];
+  reviewCount: number;
+  averageRating: number;
+}> {
+  return publicFetch(`/api/public/salons/${encodeURIComponent(slug)}/showcase`);
+}
+
+export async function submitPublicReview(
+  slug: string,
+  input: { customerName: string; rating: number; comment: string; serviceName?: string },
+): Promise<PublicReview> {
+  const res = await publicFetch<{ review: PublicReview }>(
+    `/api/public/salons/${encodeURIComponent(slug)}/reviews`,
+    { method: "POST", body: JSON.stringify(input) },
+  );
+  return res.review;
+}
+
+export async function initiateBookingDepositCheckout(
+  slug: string,
+  bookingId: string,
+  input: {
+    salonId: string;
+    gateway: "esewa" | "khalti";
+    depositAmountNpr: number;
+    returnUrl: string;
+    cancelUrl?: string;
+  },
+): Promise<{
+  gateway: "esewa" | "khalti";
+  amountNpr: number;
+  formUrl?: string;
+  formFields?: Record<string, string>;
+  paymentUrl?: string;
+}> {
+  return publicFetch(
+    `/api/public/salons/${encodeURIComponent(slug)}/bookings/${encodeURIComponent(bookingId)}/deposit-checkout`,
+    { method: "POST", body: JSON.stringify(input) },
+  );
+}
+
+export async function verifyBookingDepositPayment(
+  slug: string,
+  bookingId: string,
+  input: {
+    salonId: string;
+    gateway: "esewa" | "khalti";
+    depositAmountNpr: number;
+    data?: string;
+    pidx?: string;
+  },
+): Promise<{ ok: boolean; alreadyVerified: boolean; depositAmountNpr: number; depositReference: string }> {
+  return publicFetch(
+    `/api/public/salons/${encodeURIComponent(slug)}/bookings/${encodeURIComponent(bookingId)}/deposit-verify`,
+    { method: "POST", body: JSON.stringify(input) },
+  );
+}
+
+export async function resolveDomainSlug(host: string): Promise<string | null> {
+  try {
+    const res = await publicFetch<{ slug: string | null }>(
+      `/api/public/resolve-domain?host=${encodeURIComponent(host)}`,
+    );
+    return res.slug;
+  } catch {
+    return null;
+  }
 }

@@ -31,7 +31,17 @@ export const salonCreateSchema = z.object({
       SLUG_PATTERN,
       "Use lowercase letters, numbers, and single hyphens only.",
     ),
-  businessType: z.enum(["salon", "spa", "both"]),
+  businessType: z.enum([
+    "salon",
+    "spa",
+    "beauty_parlour",
+    "barbershop",
+    "nail_studio",
+    "makeup_studio",
+    "unisex_salon",
+    "both",
+    "other",
+  ]),
   description: z.string().trim().max(600),
   contactPhone: z
     .string()
@@ -264,10 +274,10 @@ export function formatIsoDateDisplay(iso: string): string {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
-export function makeSafeId(prefix: string): string {
+export function makeSafeId(_prefix?: string): string {
   const random =
     typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
       ? crypto.randomUUID().replace(/-/g, "").slice(0, 16)
       : Math.random().toString(36).slice(2, 12);
-  return `${prefix}_${random}`.replace(/[^a-zA-Z0-9_\-]/g, "");
+  return random.replace(/[^a-zA-Z0-9_\-]/g, "");
 }

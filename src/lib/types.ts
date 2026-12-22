@@ -8,7 +8,16 @@ export type Timestamp =
       toMillis?: () => number;
     };
 
-export type BusinessType = "salon" | "spa" | "both";
+export type BusinessType =
+  | "salon"
+  | "spa"
+  | "beauty_parlour"
+  | "barbershop"
+  | "nail_studio"
+  | "makeup_studio"
+  | "unisex_salon"
+  | "both"
+  | "other";
 export type SalonRole = "owner" | "manager" | "receptionist" | "staff";
 export type MemberStatus = "active" | "invited" | "inactive";
 export type SalonStatus = "trial" | "active" | "suspended" | "deactivated";
@@ -508,6 +517,7 @@ export interface SubscriptionPlan {
   audience: string;
   monthlyPriceNpr: number;
   yearlyPriceNpr: number;
+  discountPercent?: number;
   maxBranches: number;
   maxStaff: number;
   whatsappAutomation: boolean;
