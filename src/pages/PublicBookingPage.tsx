@@ -61,9 +61,28 @@ export function PublicBookingPage() {
   const [reviews, setReviews] = useState<PublicReview[]>([]);
   const [averageRating, setAverageRating] = useState(0);
   const [revName, setRevName] = useState("");
+  const [revPhone, setRevPhone] = useState("");
+  const [revAppointmentId, setRevAppointmentId] = useState("");
   const [revRating, setRevRating] = useState(5);
   const [revComment, setRevComment] = useState("");
   const [revSaving, setRevSaving] = useState(false);
+  const [revSubmitted, setRevSubmitted] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const rate = params.get("rate");
+    const apptId = params.get("appointmentId") || "";
+    const name = params.get("name") || "";
+    const phone = params.get("phone") || "";
+    if (name) setRevName(name);
+    if (phone) setRevPhone(phone);
+    if (apptId) setRevAppointmentId(apptId);
+    if (rate) {
+      setTimeout(() => {
+        document.getElementById("review-form")?.scrollIntoView({ behavior: "smooth" });
+      }, 300);
+    }
+  }, []);
 
   useEffect(() => {
     if (!slug) return;
@@ -987,19 +1006,29 @@ export function PublicBookingPage() {
             </div>
 
             <form
+              id="review-form"
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (!slug || !revName.trim() || !revComment.trim()) return;
+                if (!slug || !revName.trim()) return;
                 setRevSaving(true);
+                setError(null);
                 try {
                   const created = await submitPublicReview(slug, {
                     customerName: revName.trim(),
                     rating: revRating,
-                    comment: revComment.trim(),
+                    comment: revComment.trim() || undefined,
+                    appointmentId: revAppointmentId || undefined,
+                    customerPhone: revPhone || undefined,
                   });
-                  setReviews((prev) => [created, ...prev]);
+                  setReviews((prev) => {
+                    const next = [created, ...prev];
+                    const total = next.reduce((sum, r) => sum + Number(r.rating || 0), 0);
+                    setAverageRating(next.length > 0 ? total / next.length : 0);
+                    return next;
+                  });
                   setRevName("");
                   setRevComment("");
+                  setRevSubmitted(true);
                 } catch (err) {
                   setError(err instanceof Error ? err.message : "Could not submit review.");
                 } finally {
@@ -1011,6 +1040,11 @@ export function PublicBookingPage() {
               <h3 className="font-display text-sm font-semibold text-slate-900">
                 Leave a review
               </h3>
+              {revSubmitted ? (
+                <p className="rounded-md bg-emerald-50 px-3 py-2 text-xs font-medium text-[#0F5C4D]">
+                  Thank you! Your rating has been saved.
+                </p>
+              ) : null}
               <InputField
                 id="rev-name"
                 label="Your name"
@@ -1037,11 +1071,10 @@ export function PublicBookingPage() {
               </div>
               <TextareaField
                 id="rev-comment"
-                label="Your review"
-                required
+                label="Your review (optional)"
                 value={revComment}
                 onChange={(e) => setRevComment(e.target.value)}
-                placeholder="Share your experience..."
+                placeholder="Share your experience (optional)..."
               />
               <Button type="submit" size="sm" disabled={revSaving}>
                 {revSaving ? "Submitting..." : "Submit review"}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { PublicFooter } from "../components/layout/PublicFooter.tsx";
 import { PublicHeader } from "../components/layout/PublicHeader.tsx";
 import { DEFAULT_SUBSCRIPTION_PLANS } from "../lib/constants.ts";
 import {
@@ -21,7 +22,7 @@ export function PricingPage() {
     fetchPublicSubscriptionPlans()
       .then((remote) => {
         if (active && remote.length > 0) {
-          const order = { basic: 0, standard: 1, premium: 2 };
+          const order: Record<string, number> = { basic: 0, standard: 1, premium: 2 };
           setPlans(
             [...remote]
               .filter((p) => p.isActive)
@@ -41,21 +42,21 @@ export function PricingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-slate-900">
+    <div className="min-h-screen bg-[#F8F9FA] text-slate-900 flex flex-col">
       <PublicHeader />
 
-      <main className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
+      <main className="flex-1 mx-auto w-full max-w-6xl px-6 py-16 lg:py-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-xl">
             <p className="text-xs font-medium text-[#0F5C4D]">
               Subscription plans · NPR (रु)
             </p>
             <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-slate-900">
-              Pricing built for independent salons and multi-branch spas
+              Pricing built for single studios, clinics, and multi-branch teams
             </h1>
             <p className="mt-3 text-base text-slate-600">
-              Every salon starts on a free trial. Limits are configurable by the
-              platform as your business grows.
+              Every business starts on a free trial. Plan limits and discounts
+              are configurable as your team grows.
             </p>
           </div>
 
@@ -104,12 +105,25 @@ export function PricingPage() {
                 }`}
               >
                 <div>
-                  <h2 className="font-display text-xl font-semibold text-slate-900">
-                    {plan.name}
-                  </h2>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-display text-xl font-semibold text-slate-900">
+                      {plan.name}
+                    </h2>
+                    {plan.discountPercent && plan.discountPercent > 0 ? (
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-[#0F5C4D]">
+                        {plan.discountPercent}% OFF
+                      </span>
+                    ) : null}
+                  </div>
                   <p className="mt-1 text-sm text-slate-500">{plan.audience}</p>
                   <p className="mt-6 font-mono text-3xl font-semibold text-slate-900 tabular-nums">
-                    {loading ? "—" : formatNpr(price)}
+                    {loading
+                      ? "—"
+                      : formatNpr(
+                          plan.discountPercent && plan.discountPercent > 0
+                            ? Math.round(price * (1 - plan.discountPercent / 100))
+                            : price,
+                        )}
                     <span className="ml-1 font-sans text-sm font-normal text-slate-500">
                       / {billing === "monthly" ? "month" : "year"}
                     </span>
@@ -128,6 +142,22 @@ export function PricingPage() {
                         {plan.maxStaff}
                       </dd>
                     </div>
+                    {typeof plan.maxServices === "number" ? (
+                      <div className="flex items-center justify-between">
+                        <dt className="text-slate-600">Services</dt>
+                        <dd className="font-mono font-medium text-slate-900 tabular-nums">
+                          {plan.maxServices}
+                        </dd>
+                      </div>
+                    ) : null}
+                    {typeof plan.maxCategories === "number" ? (
+                      <div className="flex items-center justify-between">
+                        <dt className="text-slate-600">Categories</dt>
+                        <dd className="font-mono font-medium text-slate-900 tabular-nums">
+                          {plan.maxCategories}
+                        </dd>
+                      </div>
+                    ) : null}
                     <div className="flex items-center justify-between">
                       <dt className="text-slate-600">WhatsApp automation</dt>
                       <dd className="font-medium text-slate-900">
@@ -165,11 +195,12 @@ export function PricingPage() {
         </div>
 
         <p className="mt-10 text-xs text-slate-500">
-          Manual billing (Cash, Bank Transfer, eSewa, Khalti) is supported
-          during initial rollout. Automated payment gateway callbacks are
-          planned for a future phase.
+          Online checkout via eSewa and Khalti is supported alongside manual
+          billing (Cash, Bank Transfer, eSewa, Khalti, Fonepay).
         </p>
       </main>
+
+      <PublicFooter />
     </div>
   );
 }

@@ -21,7 +21,7 @@ export type BusinessType =
 export type SalonRole = "owner" | "manager" | "receptionist" | "staff";
 export type MemberStatus = "active" | "invited" | "inactive";
 export type SalonStatus = "trial" | "active" | "suspended" | "deactivated";
-export type PlanId = "basic" | "standard" | "premium";
+export type PlanId = string;
 export type WhatsAppStatus =
   | "not_connected"
   | "pending_setup"
@@ -520,6 +520,8 @@ export interface SubscriptionPlan {
   discountPercent?: number;
   maxBranches: number;
   maxStaff: number;
+  maxServices?: number;
+  maxCategories?: number;
   whatsappAutomation: boolean;
   advancedReports: boolean;
   prioritySupport: boolean;
@@ -547,6 +549,13 @@ export interface Subscription {
   currentPeriodEnd: string;
   notes: string;
   updatedAt?: Timestamp;
+}
+
+export interface PublicBusinessType {
+  id: string;
+  name: string;
+  description?: string;
+  isActive?: boolean;
 }
 
 export interface SubscriptionPayment {

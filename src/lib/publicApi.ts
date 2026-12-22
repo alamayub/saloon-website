@@ -1,4 +1,4 @@
-import type { PublicSalonCatalog, SubscriptionPlan } from "./types.ts";
+import type { PublicBusinessType, PublicSalonCatalog, SubscriptionPlan } from "./types.ts";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(
   /\/+$/,
@@ -35,6 +35,15 @@ export async function fetchPublicSubscriptionPlans(): Promise<
     "/api/public/plans",
   );
   return res.plans;
+}
+
+export async function fetchPublicBusinessTypes(): Promise<
+  PublicBusinessType[]
+> {
+  const res = await publicFetch<{ businessTypes: PublicBusinessType[] }>(
+    "/api/catalog/business-types",
+  );
+  return res.businessTypes || [];
 }
 
 export async function fetchPublicSalonCatalog(
@@ -180,7 +189,14 @@ export async function fetchPublicShowcase(slug: string): Promise<{
 
 export async function submitPublicReview(
   slug: string,
-  input: { customerName: string; rating: number; comment: string; serviceName?: string },
+  input: {
+    customerName: string;
+    rating: number;
+    comment?: string;
+    serviceName?: string;
+    appointmentId?: string;
+    customerPhone?: string;
+  },
 ): Promise<PublicReview> {
   const res = await publicFetch<{ review: PublicReview }>(
     `/api/public/salons/${encodeURIComponent(slug)}/reviews`,
@@ -238,4 +254,20 @@ export async function resolveDomainSlug(host: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+export async function submitContactInquiry(input: {
+  name: string;
+  phone: string;
+  email?: string;
+  businessName?: string;
+  businessType?: string;
+  subject?: string;
+  message: string;
+  website?: string;
+}): Promise<{ ok: boolean; id: string }> {
+  return publicFetch<{ ok: boolean; id: string }>("/api/public/contact", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 }

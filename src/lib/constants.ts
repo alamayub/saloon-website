@@ -88,7 +88,7 @@ export const DEFAULT_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: "basic",
     name: "Basic",
-    audience: "For single-branch salons getting started",
+    audience: "For single-branch clinics, studios, and salons getting started",
     monthlyPriceNpr: 1999,
     yearlyPriceNpr: 19990,
     maxBranches: 1,
@@ -101,7 +101,7 @@ export const DEFAULT_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: "standard",
     name: "Standard",
-    audience: "For growing salons & spas with active reception desks",
+    audience: "For growing practices, clinics, and service studios with active desks",
     monthlyPriceNpr: 3999,
     yearlyPriceNpr: 39990,
     maxBranches: 2,
@@ -114,7 +114,7 @@ export const DEFAULT_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: "premium",
     name: "Premium",
-    audience: "For multi-branch salon groups and full-service spas",
+    audience: "For multi-branch service groups, clinics, and full-service studios",
     monthlyPriceNpr: 7499,
     yearlyPriceNpr: 74990,
     maxBranches: 10,
@@ -146,13 +146,6 @@ export const STATUS_LABELS: Record<string, string> = {
   disconnected: "Disconnected",
   error: "Attention required",
 };
-
-export const HERO_IMAGE =
-  "/src/assets/images/hero_nepal_salon_1797826627504.jpg";
-export const ONBOARDING_IMAGE =
-  "/src/assets/images/onboarding_spa_interior_1797826628147.jpg";
-export const CRAFT_IMAGE =
-  "/src/assets/images/brand_salon_craft_1797826628924.jpg";
 
 export function hasPermission(
   role: SalonRole | null | undefined,
