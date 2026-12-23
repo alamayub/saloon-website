@@ -24,11 +24,11 @@ export function PublicHeader() {
         <Link
           to="/"
           className="shrink-0 inline-flex items-center gap-2.5"
-          aria-label="Sajha Salon home"
+          aria-label="SajhaBook home"
         >
           <BrandMark />
           <span className="font-display text-sm font-bold tracking-wider uppercase text-slate-900">
-            SAJHA SALON
+            SAJHABOOK
           </span>
         </Link>
 

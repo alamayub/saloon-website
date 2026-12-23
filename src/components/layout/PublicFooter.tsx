@@ -9,7 +9,7 @@ export function PublicFooter() {
         <div className="flex items-center gap-2 text-sm text-slate-600">
           <BrandMark className="w-4 h-4 text-[#0F5C4D]" />
           <span className="font-display font-semibold text-slate-900">
-            Sajha Salon
+            SajhaBook
           </span>
           <span aria-hidden="true">·</span>
           <span>Birgunj, Nepal</span>
@@ -33,7 +33,7 @@ export function PublicFooter() {
           >
             Register business
           </a>
-          <span>© {new Date().getFullYear()} Sajha Salon</span>
+          <span>© {new Date().getFullYear()} SajhaBook</span>
         </div>
       </div>
     </footer>

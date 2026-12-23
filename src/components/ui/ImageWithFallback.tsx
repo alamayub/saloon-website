@@ -12,7 +12,7 @@ export function ImageWithFallback({
   src,
   alt,
   className = "",
-  fallbackLabel = "Sajha Salon",
+  fallbackLabel = "SajhaBook",
 }: ImageWithFallbackProps) {
   const [failed, setFailed] = useState(false);
 

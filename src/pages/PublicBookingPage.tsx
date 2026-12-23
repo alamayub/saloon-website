@@ -322,7 +322,7 @@ export function PublicBookingPage() {
             to="/"
             className="inline-flex items-center justify-center rounded-lg bg-[#0F5C4D] px-4 py-2 text-sm font-medium text-white hover:bg-[#0B473B]"
           >
-            Back to Sajha Salon
+            Back to SajhaBook
           </Link>
         </div>
       </div>
@@ -349,7 +349,7 @@ export function PublicBookingPage() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 whitespace-nowrap shrink-0"
           >
             <BrandMark className="w-4 h-4 text-[#0F5C4D]" />
-            Sajha Salon
+            SajhaBook
           </Link>
         </div>
       </header>
