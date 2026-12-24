@@ -50,10 +50,44 @@ export function buildDefaultWeeklySchedule(start = "09:00", end = "20:00") {
   };
 }
 
+export const COUNTRY_CURRENCY_OPTIONS: ReadonlyArray<{
+  country: string;
+  countryCode: string;
+  currency: string;
+  symbol: string;
+  locale: string;
+}> = [
+  { country: "Nepal", countryCode: "+977", currency: "NPR", symbol: "रु", locale: "en-IN" },
+  { country: "India", countryCode: "+91", currency: "INR", symbol: "₹", locale: "en-IN" },
+  { country: "United States", countryCode: "+1", currency: "USD", symbol: "$", locale: "en-US" },
+  { country: "United Kingdom", countryCode: "+44", currency: "GBP", symbol: "£", locale: "en-GB" },
+  { country: "European Union", countryCode: "+49", currency: "EUR", symbol: "€", locale: "en-IE" },
+  { country: "Australia", countryCode: "+61", currency: "AUD", symbol: "A$", locale: "en-AU" },
+  { country: "Canada", countryCode: "+1", currency: "CAD", symbol: "C$", locale: "en-CA" },
+  { country: "United Arab Emirates", countryCode: "+971", currency: "AED", symbol: "AED", locale: "en-US" },
+  { country: "Qatar", countryCode: "+974", currency: "QAR", symbol: "QAR", locale: "en-US" },
+  { country: "Saudi Arabia", countryCode: "+966", currency: "SAR", symbol: "SAR", locale: "en-US" },
+  { country: "Singapore", countryCode: "+65", currency: "SGD", symbol: "S$", locale: "en-SG" },
+  { country: "Malaysia", countryCode: "+60", currency: "MYR", symbol: "RM", locale: "en-MY" },
+  { country: "Japan", countryCode: "+81", currency: "JPY", symbol: "¥", locale: "ja-JP" },
+];
+
+export function getCurrencyMeta(currency?: string): {
+  currency: string;
+  symbol: string;
+  locale: string;
+} {
+  const code = (currency || "NPR").trim().toUpperCase();
+  const match = COUNTRY_CURRENCY_OPTIONS.find((entry) => entry.currency === code);
+  if (match) {
+    return { currency: match.currency, symbol: match.symbol, locale: match.locale };
+  }
+  return { currency: code || "NPR", symbol: code || "NPR", locale: "en-US" };
+}
+
 export const ROLE_PERMISSIONS: Record<SalonRole, Permission[]> = {
   owner: [
     "salon.manage",
-    "branches.manage",
     "services.manage",
     "staff.manage",
     "appointments.manage",
@@ -65,7 +99,6 @@ export const ROLE_PERMISSIONS: Record<SalonRole, Permission[]> = {
     "billing.manage",
   ],
   manager: [
-    "branches.manage",
     "services.manage",
     "staff.manage",
     "appointments.manage",
@@ -78,7 +111,7 @@ export const ROLE_PERMISSIONS: Record<SalonRole, Permission[]> = {
 };
 
 export const ROLE_LABELS: Record<SalonRole, string> = {
-  owner: "Salon Owner",
+  owner: "Business Owner",
   manager: "Manager",
   receptionist: "Receptionist",
   staff: "Service Provider",
@@ -88,10 +121,9 @@ export const DEFAULT_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: "basic",
     name: "Basic",
-    audience: "For single-branch clinics, studios, and salons getting started",
+    audience: "For solo studios, clinics, and salons getting started",
     monthlyPriceNpr: 1999,
     yearlyPriceNpr: 19990,
-    maxBranches: 1,
     maxStaff: 5,
     whatsappAutomation: false,
     advancedReports: false,
@@ -104,7 +136,6 @@ export const DEFAULT_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     audience: "For growing practices, clinics, and service studios with active desks",
     monthlyPriceNpr: 3999,
     yearlyPriceNpr: 39990,
-    maxBranches: 2,
     maxStaff: 15,
     whatsappAutomation: true,
     advancedReports: false,
@@ -114,10 +145,9 @@ export const DEFAULT_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: "premium",
     name: "Premium",
-    audience: "For multi-branch service groups, clinics, and full-service studios",
+    audience: "For high-volume service teams, clinics, and full-service studios",
     monthlyPriceNpr: 7499,
     yearlyPriceNpr: 74990,
-    maxBranches: 10,
     maxStaff: 60,
     whatsappAutomation: true,
     advancedReports: true,

@@ -8,32 +8,32 @@ const CAPABILITIES = [
   {
     index: "01.",
     title: "Built for salons, spas, clinics & wellness studios",
-    body: "Choose your business type during onboarding to pre-fill tailored categories and service templates—or customize your own menu with bulk import.",
+    body: "Choose your business type, country, and currency during onboarding to pre-fill tailored categories and service templates—or customize your own menu with bulk import.",
   },
   {
     index: "02.",
     title: "Appointments, online booking & eSewa/Khalti deposits",
-    body: "Run walk-ins and online bookings from a public booking page or custom domain, with optional eSewa/Khalti advance deposits and branch-level schedules.",
+    body: "Run walk-ins and online bookings from a public booking page or custom domain, with optional eSewa/Khalti advance deposits and calendar scheduling.",
   },
   {
     index: "03.",
-    title: "Staff commissions, salaries & attendance",
-    body: "Configure staff on salary, service-level commission %, or both. Track daily clock-in/clock-out attendance, leaves, and salary payouts.",
+    title: "Staff roster, role-based access & commissions",
+    body: "Invite Owners, Managers, Receptionists, and Service Providers with granular permissions and service-level commission tracking.",
   },
   {
     index: "04.",
-    title: "Expenses, transactions ledger & net profit reports",
-    body: "Every completed booking, deposit, refund, salary payment, and inventory restock automatically posts to your credit/debit ledger for real-time P&L.",
+    title: "Invoicing, transactions ledger & analytics reports",
+    body: "Generate itemized invoices with tax and discounts, record cash or digital payments, and track revenue, staff commissions, and P&L in real time.",
   },
   {
     index: "05.",
     title: "WhatsApp automation, live inbox & 1–5 star ratings",
-    body: "Send automatic booking confirmations, 30-minute reminders, completion messages, and 1–5 star rating requests—with real-time delivery status and a WhatsApp Web-style inbox.",
+    body: "Send automatic booking confirmations, reminders, completion messages, and 1–5 star rating requests—with real-time delivery status and a WhatsApp Web-style inbox.",
   },
   {
     index: "06.",
-    title: "Inventory, retail POS & back-bar tracking",
-    body: "Manage retail and back-bar products, deduct stock automatically on consumption, and record supplier restock expenses in one step.",
+    title: "Multi-country, multi-currency & 14-day free trial",
+    body: "Select your country to auto-configure your currency and country code across the dashboard, public booking page, and mobile app—starting with a 14-day Basic free trial.",
   },
 ];
 
@@ -42,19 +42,19 @@ const WORKFLOW_STEPS = [
     step: "01",
     title: "Register & pick your business type",
     detail:
-      "Sign up with phone & password, claim your booking URL or custom domain, and select your industry profile with NPR and Asia/Kathmandu defaults.",
+      "Sign up with phone & password, claim your booking URL or custom domain, and select your industry profile, country, and currency on a 14-day Basic free trial.",
   },
   {
     step: "02",
     title: "Bulk-load categories, services & team",
     detail:
-      "Start with pre-filled industry categories and services in a bulk table, add branches, and invite staff with salary or commission rules.",
+      "Start with pre-filled industry categories and services in a bulk table, and invite staff with role-based permissions.",
   },
   {
     step: "03",
     title: "Automate bookings, WhatsApp & P&L",
     detail:
-      "Accept online deposits, send automated WhatsApp reminders and rating links, and monitor income, expenses, and net profit live.",
+      "Accept online deposits, send automated WhatsApp reminders and rating links, and monitor revenue, commissions, and net profit live.",
   },
 ];
 

@@ -67,7 +67,6 @@ export async function fetchPublicSalonCatalog(
 
 export async function fetchPublicAvailability(
   slug: string,
-  branchId: string,
   date: string,
 ): Promise<{
   appointments: {
@@ -76,7 +75,7 @@ export async function fetchPublicAvailability(
     endMinutes: number;
     status: string;
   }[];
-  holidays: { branchId: string; date: string; name: string }[];
+  holidays: { date: string; name: string }[];
   leaves: {
     memberId: string;
     startDate: string;
@@ -84,7 +83,7 @@ export async function fetchPublicAvailability(
     status: string;
   }[];
 }> {
-  const qs = new URLSearchParams({ branchId, date }).toString();
+  const qs = new URLSearchParams({ date }).toString();
   return publicFetch(
     `/api/public/salons/${encodeURIComponent(slug)}/availability?${qs}`,
   );
@@ -115,8 +114,6 @@ export function getTodayIsoKathmandu(): string {
 export async function submitOnlineBookingRequest(input: {
   salonId: string;
   slug: string;
-  branchId: string;
-  branchName: string;
   serviceIds: string[];
   serviceNames: string[];
   preferredStaffId: string;
@@ -136,8 +133,6 @@ export async function submitOnlineBookingRequest(input: {
 export async function createPublicOnlineBooking(input: {
   salonId: string;
   slug: string;
-  branchId: string;
-  branchName: string;
   serviceIds: string[];
   serviceNames: string[];
   preferredStaffId: string;

@@ -73,7 +73,6 @@ export interface Salon {
   onboardingStep: number;
   onboardingCompleted: boolean;
   whatsappStatus: WhatsAppStatus;
-  branchCount: number;
   serviceCount: number;
   staffCount: number;
   createdAt: Timestamp;
@@ -104,31 +103,6 @@ export interface DaySchedule {
 
 export type WeeklySchedule = Record<WeekDayKey, DaySchedule>;
 
-export interface Branch {
-  id: string;
-  salonId: string;
-  name: string;
-  address: string;
-  city: string;
-  phone: string;
-  openingTime: string;
-  closingTime: string;
-  isPrimary: boolean;
-  status: "active" | "inactive";
-  weeklyHours?: WeeklySchedule;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-export interface BranchHoliday {
-  id: string;
-  salonId: string;
-  branchId: string;
-  date: string;
-  name: string;
-  createdAt: Timestamp;
-}
-
 export interface ServiceCategory {
   id: string;
   salonId: string;
@@ -148,32 +122,9 @@ export interface SalonService {
   priceNpr: number;
   discountPriceNpr?: number;
   description: string;
-  branchIds?: string[];
   staffIds?: string[];
   isActive: boolean;
   createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-export interface BranchServiceOverride {
-  id: string;
-  salonId: string;
-  branchId: string;
-  serviceId: string;
-  priceNpr: number;
-  isAvailable: boolean;
-  updatedAt: Timestamp;
-}
-
-export interface StaffSchedule {
-  memberId: string;
-  salonId: string;
-  weeklyHours: WeeklySchedule;
-  breakStart: string;
-  breakEnd: string;
-  assignedBranchIds: string[];
-  assignedServiceIds: string[];
-  commissionPercent: number;
   updatedAt: Timestamp;
 }
 
@@ -228,8 +179,6 @@ export interface Customer {
 export interface Appointment {
   id: string;
   salonId: string;
-  branchId: string;
-  branchName: string;
   customerId: string;
   customerName: string;
   customerPhone: string;
@@ -269,8 +218,6 @@ export interface OnlineBookingRequest {
   id: string;
   salonId: string;
   slug: string;
-  branchId: string;
-  branchName: string;
   serviceIds: string[];
   serviceNames: string[];
   preferredStaffId: string;
@@ -296,16 +243,10 @@ export interface PublicSalonCatalog {
   contactPhone: string;
   city: string;
   province: string;
+  country?: string;
+  countryCode?: string;
+  currency?: string;
   address: string;
-  branches: {
-    id: string;
-    name: string;
-    address: string;
-    city: string;
-    phone: string;
-    openingTime: string;
-    closingTime: string;
-  }[];
   services: {
     id: string;
     name: string;
@@ -314,7 +255,6 @@ export interface PublicSalonCatalog {
     priceNpr: number;
     discountPriceNpr?: number;
     description: string;
-    branchIds: string[];
   }[];
   staff: {
     uid: string;
@@ -345,8 +285,6 @@ export interface Invoice {
   id: string;
   salonId: string;
   invoiceNumber: string;
-  branchId: string;
-  branchName: string;
   customerId: string;
   customerName: string;
   customerPhone: string;
@@ -375,7 +313,6 @@ export interface Payment {
   invoiceNumber: string;
   customerId: string;
   customerName: string;
-  branchId: string;
   amountNpr: number;
   method: PaymentMethod;
   reference: string;
@@ -518,7 +455,6 @@ export interface SubscriptionPlan {
   monthlyPriceNpr: number;
   yearlyPriceNpr: number;
   discountPercent?: number;
-  maxBranches: number;
   maxStaff: number;
   maxServices?: number;
   maxCategories?: number;
@@ -587,7 +523,6 @@ export interface PlatformSettings {
 
 export type Permission =
   | "salon.manage"
-  | "branches.manage"
   | "services.manage"
   | "staff.manage"
   | "appointments.manage"

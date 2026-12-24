@@ -80,10 +80,9 @@ export function LandingPage() {
                 </h1>
                 <p className="mt-5 text-base text-slate-600 leading-relaxed max-w-xl">
                   Whether you run a clinic, dental practice, salon, spa, beauty
-                  parlour, or specialty studio, manage branches, appointments,
-                  staff commissions &amp; attendance, inventory, P&amp;L
-                  reports, and automated WhatsApp communication in one private
-                  workspace.
+                  parlour, or specialty studio, manage appointments, online
+                  bookings, invoicing, staff commissions, analytics reports, and
+                  automated WhatsApp communication in one private workspace.
                 </p>
 
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -124,7 +123,7 @@ export function LandingPage() {
                   <span aria-hidden="true">·</span>
                   <span>WhatsApp CRM &amp; ratings</span>
                   <span aria-hidden="true">·</span>
-                  <span>Expenses &amp; P&amp;L ledger</span>
+                  <span>Invoices &amp; P&amp;L analytics</span>
                 </div>
               </div>
 
@@ -144,20 +143,20 @@ export function LandingPage() {
                       <dd className="font-medium text-slate-900">eSewa · Khalti</dd>
                     </div>
                     <div className="py-3 flex items-center justify-between gap-4">
-                      <dt className="text-slate-600">Staff compensation</dt>
-                      <dd className="font-medium text-slate-900">Salary · Commission %</dd>
+                      <dt className="text-slate-600">Staff &amp; commissions</dt>
+                      <dd className="font-medium text-slate-900">4 Roles · Service %</dd>
                     </div>
                     <div className="py-3 flex items-center justify-between gap-4">
                       <dt className="text-slate-600">Financial ledger</dt>
-                      <dd className="font-medium text-slate-900">Income · Expenses · P&amp;L</dd>
+                      <dd className="font-medium text-slate-900">Invoices · Credit/Debit · P&amp;L</dd>
                     </div>
                     <div className="py-3 flex items-center justify-between gap-4">
                       <dt className="text-slate-600">WhatsApp automation</dt>
-                      <dd className="font-medium text-slate-900">30m alerts · Inbox · 1–5★</dd>
+                      <dd className="font-medium text-slate-900">Reminders · Inbox · 1–5★</dd>
                     </div>
                     <div className="py-3 flex items-center justify-between gap-4">
-                      <dt className="text-slate-600">Inventory &amp; POS</dt>
-                      <dd className="font-medium text-slate-900">Retail · Back-bar stock</dd>
+                      <dt className="text-slate-600">Global readiness</dt>
+                      <dd className="font-medium text-slate-900">Country · Currency · 14d Trial</dd>
                     </div>
                   </dl>
                   <p className="text-xs text-slate-500">
@@ -171,10 +170,10 @@ export function LandingPage() {
             <div className="mt-14 pt-8 border-t border-slate-200 grid grid-cols-2 lg:grid-cols-4 gap-8">
               <div>
                 <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-                  NPR (रु)
+                  Multi-Currency
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Local pricing and invoice ledger
+                  Auto-selected by country across web &amp; app
                 </p>
               </div>
               <div>
@@ -190,7 +189,7 @@ export function LandingPage() {
                   WhatsApp
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  30m reminders, live inbox &amp; 1–5★ ratings
+                  Automated alerts, live inbox &amp; 1–5★ ratings
                 </p>
               </div>
               <div>
@@ -198,7 +197,7 @@ export function LandingPage() {
                   P&amp;L Ledger
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Income, expenses, salaries &amp; net profit
+                  Invoices, payments, payouts &amp; net profit
                 </p>
               </div>
             </div>
@@ -250,12 +249,6 @@ export function LandingPage() {
                     </span>
                   </p>
                   <div className="mt-6 pt-5 border-t border-slate-100 space-y-2.5 text-sm text-slate-700">
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Branches</span>
-                      <span className="font-mono tabular-nums">
-                        {plan.maxBranches}
-                      </span>
-                    </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500">Staff seats</span>
                       <span className="font-mono tabular-nums">

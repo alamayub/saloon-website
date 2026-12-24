@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getCurrencyMeta } from "./constants.ts";
 import type { Timestamp } from "./types.ts";
 
 export const ID_PATTERN = /^[a-zA-Z0-9_\-]+$/;
@@ -71,16 +72,6 @@ export const salonCreateSchema = z.object({
       (v) => v === "" || /^https?:\/\/.+/i.test(v),
       "Include https:// or http:// for website links.",
     ),
-});
-
-export const branchSchema = z.object({
-  name: z.string().trim().min(2, "Branch name is required.").max(120),
-  address: z.string().trim().max(240),
-  city: z.string().trim().max(80),
-  phone: z.string().trim().max(24),
-  openingTime: z.string().trim().min(4).max(10),
-  closingTime: z.string().trim().min(4).max(10),
-  isPrimary: z.boolean(),
 });
 
 export const serviceSchema = z.object({
@@ -165,7 +156,6 @@ export const subscriptionPlanSchema = z.object({
   audience: z.string().trim().min(2).max(100),
   monthlyPriceNpr: z.number().min(0).max(500000),
   yearlyPriceNpr: z.number().min(0).max(5000000),
-  maxBranches: z.number().int().min(1).max(500),
   maxStaff: z.number().int().min(1).max(5000),
   whatsappAutomation: z.boolean(),
   advancedReports: z.boolean(),
@@ -173,8 +163,9 @@ export const subscriptionPlanSchema = z.object({
   isActive: z.boolean(),
 });
 
-export function formatNpr(amount: number): string {
-  return `रु ${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(amount)}`;
+export function formatNpr(amount: number, currency?: string): string {
+  const meta = getCurrencyMeta(currency);
+  return `${meta.symbol} ${new Intl.NumberFormat(meta.locale, { maximumFractionDigits: 0 }).format(amount)}`;
 }
 
 export function toDateObject(
@@ -232,7 +223,6 @@ export function safeUrl(url: string | undefined): string | null {
 }
 
 export const holidaySchema = z.object({
-  branchId: z.string().trim().min(1, "Select a branch.").max(128),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date."),
   name: z.string().trim().min(2, "Holiday name is required.").max(120),
 });
@@ -242,31 +232,6 @@ export const serviceCategorySchema = z.object({
   description: z.string().trim().max(240),
   isActive: z.boolean(),
 });
-
-export const branchServiceOverrideSchema = z.object({
-  branchId: z.string().trim().min(1).max(128),
-  serviceId: z.string().trim().min(1).max(128),
-  priceNpr: z.number().min(0).max(1000000),
-  isAvailable: z.boolean(),
-});
-
-export const staffLeaveSchema = z
-  .object({
-    memberId: z.string().trim().min(1, "Select a staff member.").max(128),
-    staffName: z.string().trim().min(1).max(120),
-    startDate: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid start date."),
-    endDate: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid end date."),
-    reason: z.string().trim().max(240),
-    status: z.enum(["approved", "pending", "cancelled"]),
-  })
-  .refine((data) => data.endDate >= data.startDate, {
-    message: "End date cannot be earlier than start date.",
-    path: ["endDate"],
-  });
 
 export function formatIsoDateDisplay(iso: string): string {
   const parts = iso.split("-");

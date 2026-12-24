@@ -25,7 +25,6 @@ import {
 } from "../lib/validation.ts";
 
 const STEP_LABELS = [
-  "Branch",
   "Services",
   "Staff",
   "Date & time",
@@ -39,7 +38,6 @@ export function PublicBookingPage() {
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState(0);
 
-  const [branchId, setBranchId] = useState("");
   const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [staffId, setStaffId] = useState("any");
   const [date, setDate] = useState(getTodayIsoKathmandu());
@@ -144,8 +142,12 @@ export function PublicBookingPage() {
       .then((data) => {
         if (cancelled) return;
         setCatalog(data);
-        if (data?.branches.length === 1) {
-          setBranchId(data.branches[0].id);
+        if (data?.countryCode) {
+          setCustomerPhone((prev) =>
+            prev.trim() === "+977" || prev.trim() === ""
+              ? `${data.countryCode} `
+              : prev,
+          );
         }
       })
       .finally(() => {
@@ -156,25 +158,9 @@ export function PublicBookingPage() {
     };
   }, [slug]);
 
-  const selectedBranch = useMemo(
-    () => catalog?.branches.find((b) => b.id === branchId) ?? null,
-    [branchId, catalog],
-  );
-
-  const branchServices = useMemo(() => {
-    if (!catalog) return [];
-    if (!branchId) return catalog.services;
-    return catalog.services.filter(
-      (s) =>
-        !s.branchIds ||
-        s.branchIds.length === 0 ||
-        s.branchIds.includes(branchId),
-    );
-  }, [branchId, catalog]);
-
   const selectedServices = useMemo(
-    () => branchServices.filter((s) => serviceIds.includes(s.id)),
-    [branchServices, serviceIds],
+    () => (catalog?.services ?? []).filter((s) => serviceIds.includes(s.id)),
+    [catalog, serviceIds],
   );
 
   const totals = useMemo(() => {
@@ -196,15 +182,14 @@ export function PublicBookingPage() {
   }, [selectedServices]);
 
   const timeSlots = useMemo(() => {
-    if (!selectedBranch) return [];
-    const openMin = timeToMinutes(selectedBranch.openingTime || "09:00");
-    const closeMin = timeToMinutes(selectedBranch.closingTime || "20:00");
+    const openMin = timeToMinutes("09:00");
+    const closeMin = timeToMinutes("20:00");
     const slots: string[] = [];
     for (let t = openMin; t + totals.durationMinutes <= closeMin; t += 30) {
       slots.push(minutesToTime(t));
     }
     return slots;
-  }, [selectedBranch, totals.durationMinutes]);
+  }, [totals.durationMinutes]);
 
   const selectedStaffName = useMemo(() => {
     if (staffId === "any") return "Any available staff";
@@ -227,16 +212,15 @@ export function PublicBookingPage() {
   };
 
   const canProceed = () => {
-    if (step === 0) return Boolean(selectedBranch);
-    if (step === 1) return selectedServices.length > 0;
-    if (step === 2) return true;
-    if (step === 3) return Boolean(date) && Boolean(preferredTime);
+    if (step === 0) return selectedServices.length > 0;
+    if (step === 1) return true;
+    if (step === 2) return Boolean(date) && Boolean(preferredTime);
     return true;
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!catalog || !selectedBranch) return;
+    if (!catalog) return;
     setError(null);
 
     // Silent honeypot check for automated spam bots
@@ -269,8 +253,6 @@ export function PublicBookingPage() {
       const refId = await submitOnlineBookingRequest({
         salonId: catalog.salonId,
         slug: catalog.slug,
-        branchId: selectedBranch.id,
-        branchName: selectedBranch.name,
         serviceIds: selectedServices.map((s) => s.id),
         serviceNames: selectedServices.map((s) => s.name),
         preferredStaffId: staffId,
@@ -376,12 +358,6 @@ export function PublicBookingPage() {
                 <dt className="text-slate-500">Reference ID</dt>
                 <dd className="font-mono tabular-nums font-medium text-slate-900">
                   {referenceId}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Branch</dt>
-                <dd className="text-slate-900 text-right">
-                  {selectedBranch?.name}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
@@ -540,84 +516,19 @@ export function PublicBookingPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div className="lg:col-span-8 rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-                {/* Step 0: Branch */}
+                {/* Step 0: Services */}
                 {step === 0 ? (
-                  <div className="space-y-4">
-                    <h1 className="font-display text-lg font-semibold text-slate-900">
-                      Choose a branch
-                    </h1>
-                    {catalog.branches.length === 0 ? (
-                      <p className="text-sm text-slate-500">
-                        No active branches available right now.
-                      </p>
-                    ) : (
-                      <div className="space-y-2.5">
-                        {catalog.branches.map((branch) => {
-                          const selected = branchId === branch.id;
-                          return (
-                            <button
-                              key={branch.id}
-                              type="button"
-                              onClick={() => {
-                                setBranchId(branch.id);
-                                setServiceIds([]);
-                                setPreferredTime("");
-                              }}
-                              className={`w-full text-left rounded-lg border px-4 py-3.5 transition-colors cursor-pointer ${
-                                selected
-                                  ? "border-[#0F5C4D] bg-[#EBF3F1]/60"
-                                  : "border-slate-200 hover:bg-slate-50"
-                              }`}
-                            >
-                              <p className="text-sm font-medium text-slate-900">
-                                {branch.name}
-                              </p>
-                              <p className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1">
-                                <span className="inline-flex items-center gap-1">
-                                  <MapPin
-                                    className="w-3.5 h-3.5"
-                                    aria-hidden="true"
-                                  />
-                                  {branch.address || branch.city || "Nepal"}
-                                </span>
-                                <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                                  <Clock
-                                    className="w-3.5 h-3.5"
-                                    aria-hidden="true"
-                                  />
-                                  {branch.openingTime} – {branch.closingTime}
-                                </span>
-                                {branch.phone ? (
-                                  <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                                    <Phone
-                                      className="w-3.5 h-3.5"
-                                      aria-hidden="true"
-                                    />
-                                    {branch.phone}
-                                  </span>
-                                ) : null}
-                              </p>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                ) : null}
-
-                {/* Step 1: Services */}
-                {step === 1 ? (
                   <div className="space-y-4">
                     <h1 className="font-display text-lg font-semibold text-slate-900">
                       Select services
                     </h1>
-                    {branchServices.length === 0 ? (
+                    {catalog.services.length === 0 ? (
                       <p className="text-sm text-slate-500">
-                        No services listed for this branch yet.
+                        No services listed yet.
                       </p>
                     ) : (
                       <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
-                        {branchServices.map((svc) => {
+                        {catalog.services.map((svc) => {
                           const checked = serviceIds.includes(svc.id);
                           const price =
                             svc.discountPriceNpr &&
@@ -660,11 +571,11 @@ export function PublicBookingPage() {
                               </div>
                               <div className="text-right shrink-0">
                                 <p className="font-mono tabular-nums text-sm font-semibold text-slate-900">
-                                  {formatNpr(price)}
+                                  {formatNpr(price, catalog.currency)}
                                 </p>
                                 {price < svc.priceNpr ? (
                                   <p className="font-mono tabular-nums text-[11px] text-slate-400 line-through">
-                                    {formatNpr(svc.priceNpr)}
+                                    {formatNpr(svc.priceNpr, catalog.currency)}
                                   </p>
                                 ) : null}
                               </div>
@@ -676,8 +587,8 @@ export function PublicBookingPage() {
                   </div>
                 ) : null}
 
-                {/* Step 2: Staff */}
-                {step === 2 ? (
+                {/* Step 1: Staff */}
+                {step === 1 ? (
                   <div className="space-y-4">
                     <h1 className="font-display text-lg font-semibold text-slate-900">
                       Preferred stylist or therapist
@@ -723,8 +634,8 @@ export function PublicBookingPage() {
                   </div>
                 ) : null}
 
-                {/* Step 3: Date & Time */}
-                {step === 3 ? (
+                {/* Step 2: Date & Time */}
+                {step === 2 ? (
                   <div className="space-y-5">
                     <h1 className="font-display text-lg font-semibold text-slate-900">
                       Choose date and time
@@ -745,8 +656,7 @@ export function PublicBookingPage() {
                       </p>
                       {timeSlots.length === 0 ? (
                         <p className="text-xs text-slate-500">
-                          The selected services exceed this branch’s daily
-                          operating hours.
+                          The selected services exceed daily operating hours.
                         </p>
                       ) : (
                         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -770,8 +680,8 @@ export function PublicBookingPage() {
                   </div>
                 ) : null}
 
-                {/* Step 4: Customer Details */}
-                {step === 4 ? (
+                {/* Step 3: Customer Details */}
+                {step === 3 ? (
                   <form
                     id="public-booking-form"
                     onSubmit={handleSubmit}
@@ -884,12 +794,6 @@ export function PublicBookingPage() {
                   Booking summary
                 </h2>
                 <dl className="space-y-2.5 text-xs">
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Branch</dt>
-                    <dd className="text-slate-900 text-right">
-                      {selectedBranch?.name || "Not selected"}
-                    </dd>
-                  </div>
                   <div>
                     <dt className="text-slate-500">Services</dt>
                     <dd className="text-slate-900 mt-1">
@@ -919,6 +823,7 @@ export function PublicBookingPage() {
                     <dd className="font-mono tabular-nums font-semibold text-slate-900">
                       {formatNpr(
                         selectedServices.length > 0 ? totals.priceNpr : 0,
+                        catalog.currency,
                       )}
                     </dd>
                   </div>

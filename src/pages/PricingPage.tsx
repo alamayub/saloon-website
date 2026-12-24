@@ -52,11 +52,11 @@ export function PricingPage() {
               Subscription plans · NPR (रु)
             </p>
             <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-slate-900">
-              Pricing built for single studios, clinics, and multi-branch teams
+              Pricing built for solo studios, clinics, and growing teams
             </h1>
             <p className="mt-3 text-base text-slate-600">
-              Every business starts on a free trial. Plan limits and discounts
-              are configurable as your team grows.
+              Every business starts on a 14-day Basic free trial. Plan limits
+              and discounts are configurable as your team grows.
             </p>
           </div>
 
@@ -130,12 +130,6 @@ export function PricingPage() {
                   </p>
 
                   <dl className="mt-7 pt-6 border-t border-slate-100 space-y-3 text-sm">
-                    <div className="flex items-center justify-between">
-                      <dt className="text-slate-600">Maximum branches</dt>
-                      <dd className="font-mono font-medium text-slate-900 tabular-nums">
-                        {plan.maxBranches}
-                      </dd>
-                    </div>
                     <div className="flex items-center justify-between">
                       <dt className="text-slate-600">Staff seats</dt>
                       <dd className="font-mono font-medium text-slate-900 tabular-nums">

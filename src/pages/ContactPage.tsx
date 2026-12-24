@@ -99,7 +99,7 @@ export function ContactPage() {
             Talk with our team
           </h1>
           <p className="mt-3 text-base text-slate-600 leading-relaxed">
-            Questions about onboarding, multi-branch pricing, WhatsApp Business
+            Questions about onboarding, pricing plans, WhatsApp Business
             setup, or custom plans for your clinic or studio? Send us a message
             and we will respond promptly.
           </p>
@@ -234,7 +234,7 @@ export function ContactPage() {
                   rows={5}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell us about your branches, team size, or how we can help..."
+                  placeholder="Tell us about your business, team size, or how we can help..."
                 />
 
                 <div className="pt-1 flex items-center justify-end">
