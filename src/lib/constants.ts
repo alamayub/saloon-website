@@ -17,17 +17,6 @@ export const NEPAL_PROVINCES = [
   "Sudurpashchim Province",
 ] as const;
 
-export const SERVICE_CATEGORIES = [
-  "Haircut & Styling",
-  "Hair Coloring",
-  "Hair Spa & Treatment",
-  "Facial & Skincare",
-  "Manicure & Pedicure",
-  "Massage & Body Spa",
-  "Bridal & Makeup",
-  "Grooming",
-] as const;
-
 export const WEEK_DAYS = [
   { key: "sun", label: "Sunday" },
   { key: "mon", label: "Monday" },

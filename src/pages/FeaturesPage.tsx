@@ -8,7 +8,7 @@ const CAPABILITIES = [
   {
     index: "01.",
     title: "Built for salons, spas, clinics & wellness studios",
-    body: "Choose your business type, country, and currency during onboarding to pre-fill tailored categories and service templates—or customize your own menu with bulk import.",
+    body: "Choose your business type, country, and currency during onboarding, and create your own custom service menu with full control.",
   },
   {
     index: "02.",
@@ -46,9 +46,9 @@ const WORKFLOW_STEPS = [
   },
   {
     step: "02",
-    title: "Bulk-load categories, services & team",
+    title: "Add your services & team",
     detail:
-      "Start with pre-filled industry categories and services in a bulk table, and invite staff with role-based permissions.",
+      "Create and manage your own services list in a bulk table or one by one, and invite staff with role-based permissions.",
   },
   {
     step: "03",

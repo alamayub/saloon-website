@@ -144,14 +144,6 @@ export function PricingPage() {
                         </dd>
                       </div>
                     ) : null}
-                    {typeof plan.maxCategories === "number" ? (
-                      <div className="flex items-center justify-between">
-                        <dt className="text-slate-600">Categories</dt>
-                        <dd className="font-mono font-medium text-slate-900 tabular-nums">
-                          {plan.maxCategories}
-                        </dd>
-                      </div>
-                    ) : null}
                     <div className="flex items-center justify-between">
                       <dt className="text-slate-600">WhatsApp automation</dt>
                       <dd className="font-medium text-slate-900">

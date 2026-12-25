@@ -76,7 +76,6 @@ export const salonCreateSchema = z.object({
 
 export const serviceSchema = z.object({
   name: z.string().trim().min(2, "Service name is required.").max(120),
-  category: z.string().trim().min(2).max(60),
   durationMinutes: z
     .number()
     .int()
@@ -225,12 +224,6 @@ export function safeUrl(url: string | undefined): string | null {
 export const holidaySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date."),
   name: z.string().trim().min(2, "Holiday name is required.").max(120),
-});
-
-export const serviceCategorySchema = z.object({
-  name: z.string().trim().min(2, "Category name is required.").max(60),
-  description: z.string().trim().max(240),
-  isActive: z.boolean(),
 });
 
 export function formatIsoDateDisplay(iso: string): string {

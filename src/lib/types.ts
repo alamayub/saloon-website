@@ -103,21 +103,10 @@ export interface DaySchedule {
 
 export type WeeklySchedule = Record<WeekDayKey, DaySchedule>;
 
-export interface ServiceCategory {
-  id: string;
-  salonId: string;
-  name: string;
-  description: string;
-  isActive: boolean;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
 export interface SalonService {
   id: string;
   salonId: string;
   name: string;
-  category: string;
   durationMinutes: number;
   priceNpr: number;
   discountPriceNpr?: number;
@@ -250,7 +239,6 @@ export interface PublicSalonCatalog {
   services: {
     id: string;
     name: string;
-    category: string;
     durationMinutes: number;
     priceNpr: number;
     discountPriceNpr?: number;
@@ -457,7 +445,6 @@ export interface SubscriptionPlan {
   discountPercent?: number;
   maxStaff: number;
   maxServices?: number;
-  maxCategories?: number;
   whatsappAutomation: boolean;
   advancedReports: boolean;
   prioritySupport: boolean;

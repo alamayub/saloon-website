@@ -557,7 +557,6 @@ export function PublicBookingPage() {
                                     {svc.name}
                                   </p>
                                   <p className="text-xs text-slate-500">
-                                    {svc.category} ·{" "}
                                     <span className="font-mono tabular-nums">
                                       {svc.durationMinutes} min
                                     </span>
