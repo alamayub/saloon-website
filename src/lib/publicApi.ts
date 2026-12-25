@@ -51,7 +51,7 @@ export async function fetchPublicSalonCatalog(
 ): Promise<PublicSalonCatalog | null> {
   try {
     const res = await publicFetch<{ catalog: PublicSalonCatalog | null }>(
-      `/api/public/salons/${encodeURIComponent(slug)}`,
+      `/api/public/businesses/${encodeURIComponent(slug)}`,
     );
     return res.catalog;
   } catch (err) {
@@ -76,16 +76,10 @@ export async function fetchPublicAvailability(
     status: string;
   }[];
   holidays: { date: string; name: string }[];
-  leaves: {
-    memberId: string;
-    startDate: string;
-    endDate: string;
-    status: string;
-  }[];
 }> {
   const qs = new URLSearchParams({ date }).toString();
   return publicFetch(
-    `/api/public/salons/${encodeURIComponent(slug)}/availability?${qs}`,
+    `/api/public/businesses/${encodeURIComponent(slug)}/availability?${qs}`,
   );
 }
 
@@ -147,7 +141,7 @@ export async function createPublicOnlineBooking(input: {
   estimatedPriceNpr: number;
 }): Promise<string> {
   const res = await publicFetch<{ id?: string; bookingId?: string }>(
-    `/api/public/salons/${encodeURIComponent(input.slug)}/bookings`,
+    `/api/public/businesses/${encodeURIComponent(input.slug)}/bookings`,
     {
       method: "POST",
       body: JSON.stringify(input),
@@ -179,7 +173,7 @@ export async function fetchPublicShowcase(slug: string): Promise<{
   reviewCount: number;
   averageRating: number;
 }> {
-  return publicFetch(`/api/public/salons/${encodeURIComponent(slug)}/showcase`);
+  return publicFetch(`/api/public/businesses/${encodeURIComponent(slug)}/showcase`);
 }
 
 export async function submitPublicReview(
@@ -194,7 +188,7 @@ export async function submitPublicReview(
   },
 ): Promise<PublicReview> {
   const res = await publicFetch<{ review: PublicReview }>(
-    `/api/public/salons/${encodeURIComponent(slug)}/reviews`,
+    `/api/public/businesses/${encodeURIComponent(slug)}/reviews`,
     { method: "POST", body: JSON.stringify(input) },
   );
   return res.review;
@@ -218,7 +212,7 @@ export async function initiateBookingDepositCheckout(
   paymentUrl?: string;
 }> {
   return publicFetch(
-    `/api/public/salons/${encodeURIComponent(slug)}/bookings/${encodeURIComponent(bookingId)}/deposit-checkout`,
+    `/api/public/businesses/${encodeURIComponent(slug)}/bookings/${encodeURIComponent(bookingId)}/deposit-checkout`,
     { method: "POST", body: JSON.stringify(input) },
   );
 }
@@ -235,7 +229,7 @@ export async function verifyBookingDepositPayment(
   },
 ): Promise<{ ok: boolean; alreadyVerified: boolean; depositAmountNpr: number; depositReference: string }> {
   return publicFetch(
-    `/api/public/salons/${encodeURIComponent(slug)}/bookings/${encodeURIComponent(bookingId)}/deposit-verify`,
+    `/api/public/businesses/${encodeURIComponent(slug)}/bookings/${encodeURIComponent(bookingId)}/deposit-verify`,
     { method: "POST", body: JSON.stringify(input) },
   );
 }

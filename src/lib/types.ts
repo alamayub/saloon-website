@@ -139,8 +139,6 @@ export type BookingSource =
 export type AppointmentStatus =
   | "pending"
   | "confirmed"
-  | "checked_in"
-  | "in_progress"
   | "completed"
   | "cancelled"
   | "no_show";
